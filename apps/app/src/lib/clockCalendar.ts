@@ -100,6 +100,26 @@ export function describeArc(
   return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y}`
 }
 
+/** Same arc as describeArc, drawn counterclockwise (end to start). Used for upright labels on the lower half. */
+export function describeArcReverse(
+  cx: number,
+  cy: number,
+  radius: number,
+  startMinute: number,
+  endMinute: number
+): string {
+  const start = polarPoint(cx, cy, radius, minuteToAngle(startMinute))
+  const end = polarPoint(cx, cy, radius, minuteToAngle(endMinute))
+  const largeArc = endMinute - startMinute > MINUTES_IN_DAY / 2 ? 1 : 0
+  return `M ${end.x} ${end.y} A ${radius} ${radius} 0 ${largeArc} 0 ${start.x} ${start.y}`
+}
+
+/** True when the middle of the arc is on the lower half of a 24h dial (06:00 to 18:00). */
+export function isLowerHalf(startMinute: number, endMinute: number): boolean {
+  const mid = (((startMinute + endMinute) / 2) % MINUTES_IN_DAY + MINUTES_IN_DAY) % MINUTES_IN_DAY
+  return mid > MINUTES_IN_DAY / 4 && mid < (MINUTES_IN_DAY * 3) / 4
+}
+
 export interface SweepState {
   originMinute: number
   lastAngle: number

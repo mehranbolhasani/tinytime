@@ -173,8 +173,8 @@ export default function ProjectsSection({
           </div>
         ) : projects.length === 0 ? (
           <div className="flex flex-col items-center py-12 text-center">
-            <Folder className="mb-2 h-8 w-8 text-muted-foreground/70" />
-            <p className="text-sm text-muted-foreground/70">No projects yet.</p>
+            <Folder className="mb-2 h-8 w-8 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">No projects yet.</p>
           </div>
         ) : (
           projects.map((project) => (
@@ -193,7 +193,7 @@ export default function ProjectsSection({
                     variant="ghost"
                     size="icon"
                     aria-label={`Actions for ${project.name}`}
-                    className="text-muted-foreground/70 opacity-0 transition-opacity duration-100 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100 hover:text-foreground"
+                    className="text-muted-foreground opacity-0 transition-opacity duration-100 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100 hover:text-foreground"
                   >
                     <MoreHorizontal className="h-4 w-4" />
                   </Button>

@@ -7,6 +7,7 @@ import {
   buildMonthGrid,
   describeArc,
   entriesToDialArcs,
+  isLowerHalf,
   minuteToAngle,
   normalizeRange,
   startSweep,
@@ -194,5 +195,19 @@ describe('describeArc / buildMonthGrid', () => {
     const cells = buildMonthGrid(2026, 6)
     expect(cells).toHaveLength(42)
     expect(cells[0].getDay()).toBe(1)
+  })
+})
+
+describe('isLowerHalf', () => {
+  it('is true for a morning arc', () => {
+    expect(isLowerHalf(9 * 60, 10 * 60)).toBe(true)
+  })
+
+  it('is false for an evening arc', () => {
+    expect(isLowerHalf(20 * 60, 21 * 60)).toBe(false)
+  })
+
+  it('is false for an arc crossing midnight', () => {
+    expect(isLowerHalf(23 * 60, 25 * 60)).toBe(false)
   })
 })

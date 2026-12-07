@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { entryDurationSeconds } from '@/lib/calendar'
 import { buildMonthGrid, describeArc, entriesToDialArcs } from '@/lib/clockCalendar'
 import { localDateKey, startOfDay } from '@/lib/dates'
@@ -68,10 +68,15 @@ export default function MonthOverview({
     const current = today.getFullYear()
     return Array.from({ length: 7 }, (_, i) => current - 2 + i)
   }, [today])
+  const activeYearRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    activeYearRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' })
+  }, [])
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="grid grid-cols-6 gap-1.5">
         {MONTH_LABELS.map((label, index) => {
           const active = index === viewMonth
           return (
@@ -81,8 +86,8 @@ export default function MonthOverview({
               aria-pressed={active}
               className={
                 active
-                  ? 'shrink-0 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background transition-colors'
-                  : 'shrink-0 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground'
+                  ? 'w-full rounded-full bg-foreground px-3 py-1.5 text-center text-xs font-medium text-background transition-colors'
+                  : 'w-full rounded-full bg-tint px-3 py-1.5 text-center text-xs font-medium text-muted-foreground transition-colors hover:text-foreground'
               }
               onClick={() => onViewMonthChange(viewYear, index)}
             >
@@ -98,12 +103,13 @@ export default function MonthOverview({
           return (
             <button
               key={year}
+              ref={active ? activeYearRef : undefined}
               type="button"
               aria-pressed={active}
               className={
                 active
                   ? 'shrink-0 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background transition-colors'
-                  : 'shrink-0 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground'
+                  : 'shrink-0 rounded-full bg-tint px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground'
               }
               onClick={() => onViewMonthChange(year, viewMonth)}
             >

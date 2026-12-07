@@ -10,19 +10,20 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toSafeHexColor } from '@/lib/color'
-import { formatDurationHMS, formatTime } from '@/lib/utils'
+import { cn, formatDuration, formatTime } from '@/lib/utils'
 import type { TimeEntry } from '@/types'
 
 interface EntryListProps {
   entries: TimeEntry[]
   deleteEntry: (id: string) => Promise<string>
+  onDeleted?: (entry: TimeEntry) => void
   onContinueEntry?: (entry: TimeEntry) => void
   onPinEntry?: (entry: TimeEntry) => void
   onUnpinEntry?: (id: string) => void
   isFavourite?: (entry: TimeEntry) => boolean
 }
 
-export default function EntryList({ entries, deleteEntry, onContinueEntry, onPinEntry, onUnpinEntry, isFavourite }: EntryListProps) {
+export default function EntryList({ entries, deleteEntry, onDeleted, onContinueEntry, onPinEntry, onUnpinEntry, isFavourite }: EntryListProps) {
   const [editingEntry, setEditingEntry] = useState<TimeEntry | null>(null)
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -36,11 +37,12 @@ export default function EntryList({ entries, deleteEntry, onContinueEntry, onPin
     setEditingEntry(entry)
   }
 
-  const handleDelete = async (id: string) => {
-    setIsDeletingId(id)
+  const handleDelete = async (entry: TimeEntry) => {
+    setIsDeletingId(entry.id)
     setError('')
     try {
-      await deleteEntry(id)
+      await deleteEntry(entry.id)
+      onDeleted?.(entry)
     } catch (deleteError) {
       setError((deleteError as Error)?.message ?? 'Unable to delete entry.')
     } finally {
@@ -49,32 +51,44 @@ export default function EntryList({ entries, deleteEntry, onContinueEntry, onPin
   }
 
   return (
-    <section className="flex flex-col gap-2 items-center">
+    <section className="flex w-full flex-col gap-2 items-center">
+      {entries.length > 0 ? (
+        <header className="flex w-full items-baseline justify-between px-1">
+          <h2 className="text-sm font-medium text-foreground">
+            {entries.length === 1 ? '1 entry' : `${entries.length} entries`}
+          </h2>
+          <p className="text-sm tabular-nums text-muted-foreground">
+            {formatDuration(totalDuration)} logged
+          </p>
+        </header>
+      ) : null}
+
       {entries.length === 0 ? (
-        <div className="flex flex-col items-center p-4 text-center w-2/3">
-          <Clock className="mb-4 h-8 w-8 text-foreground" />
-          <p className="text-md text-foreground">No entries yet today. Start the timer above.</p>
+        <div className="flex w-full flex-col items-center gap-2 rounded-2xl px-6 py-8 text-center">
+          <Clock className="size-6 text-muted-foreground" aria-hidden="true" />
+          <p className="text-sm font-medium text-foreground">Nothing logged yet today</p>
+          <p className="text-sm text-muted-foreground">Start the timer and your entries will show up here.</p>
         </div>
       ) : (
         <ul className="flex w-full flex-col gap-2">
           {entries.map((entry) => {
             return (
               <li key={entry.id} className="overflow-hidden">
-                <div className="group flex h-12 items-center gap-2 rounded-xl bg-card px-3 transition-shadow duration-150 hover:shadow-sm">
+                <div className="group flex h-12 items-center gap-3 rounded-xl bg-card pl-3 pr-1 transition-colors duration-150 hover:bg-tint/60">
                   <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: entry.projects ? toSafeHexColor(entry.projects.color) : '#d4d4d4' }}
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: entry.projects ? toSafeHexColor(entry.projects.color) : 'var(--muted-foreground)' }}
+                    aria-hidden="true"
                   />
-
-                  <div className="flex min-w-0 flex-1 items-center justify-between gap-3 overflow-hidden">
-                    <span className="truncate text-sm tabular-nums text-foreground">
-                      {entry.description ? `${entry.description} - ` : ''}
-                      {formatTime(entry.started_at)}
-                    </span>
-                    <span className="shrink-0 text-sm tabular-nums text-[#9ca3af]">
-                      {formatDurationHMS(entry.duration_seconds ?? 0)}
-                    </span>
-                  </div>
+                  <span className={cn('min-w-0 flex-1 truncate text-sm', entry.description ? 'text-foreground' : 'text-muted-foreground')}>
+                    {entry.description || entry.projects?.name || 'Untitled'}
+                  </span>
+                  <span className="hidden shrink-0 text-xs tabular-nums text-muted-foreground sm:inline">
+                    {formatTime(entry.started_at)}
+                  </span>
+                  <span className="w-14 shrink-0 text-right text-sm font-medium tabular-nums text-foreground">
+                    {formatDuration(entry.duration_seconds ?? 0)}
+                  </span>
 
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -106,7 +120,7 @@ export default function EntryList({ entries, deleteEntry, onContinueEntry, onPin
                       <DropdownMenuItem onClick={() => handleOpenEdit(entry)}>Edit</DropdownMenuItem>
                       <DropdownMenuItem
                         className="text-destructive focus:text-destructive"
-                        onClick={() => handleDelete(entry.id)}
+                        onClick={() => handleDelete(entry)}
                       >
                         Delete
                       </DropdownMenuItem>
@@ -118,12 +132,6 @@ export default function EntryList({ entries, deleteEntry, onContinueEntry, onPin
         })}
         </ul>
       )}
-
-      {entries.length > 0 ? (
-        <footer className="text-right text-sm font-medium text-muted-foreground">
-          Total: {formatDurationHMS(totalDuration)}
-        </footer>
-      ) : null}
 
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
 

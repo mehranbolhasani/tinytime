@@ -14,9 +14,9 @@ interface NotificationSettingProps {
 export default function NotificationSetting({ notification }: NotificationSettingProps) {
   return (
     <div className="py-5 space-y-2 border-t border-border/20">
-      <p className="text-xs font-medium text-background">Timer notifications</p>
+      <p className="text-xs font-medium text-shell-foreground">Timer notifications</p>
       {notification.permissionState === 'unsupported' ? (
-        <p className="text-xs text-background/70">Not supported in this browser.</p>
+        <p className="text-xs text-shell-muted">Not supported in this browser.</p>
       ) : (
         <div className="flex items-center gap-2">
           <Select

@@ -11,7 +11,7 @@
     // These colours must match FRAME_THEME_COLORS in src/hooks/useTheme.ts:
     // this file is served statically, so it cannot import the constant.
     var meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', isDark ? '#f5f3f0' : '#1e1b4b')
+    if (meta) meta.setAttribute('content', isDark ? '#13151f' : '#1e1b4b')
   } catch {
     // Ignore theme bootstrap errors and use CSS defaults.
   }

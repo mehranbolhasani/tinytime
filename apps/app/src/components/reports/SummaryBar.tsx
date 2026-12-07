@@ -1,5 +1,5 @@
 import { localDateKey } from '@/lib/dates'
-import { cn, formatDuration } from '@/lib/utils'
+import { formatDuration } from '@/lib/utils'
 import type { TimeEntry } from '@/types'
 
 interface ProjectDuration {
@@ -18,10 +18,6 @@ function getDateKey(dateInput: string): string | null {
 }
 
 function calculateSummary(entries: TimeEntry[]) {
-  if (entries.length === 0) {
-    return null
-  }
-
   const totalSeconds = entries.reduce((sum, entry) => sum + (entry.duration_seconds ?? 0), 0)
   const dayKeys = new Set(entries.map((entry) => getDateKey(entry.started_at)).filter(Boolean))
   const trackedDays = dayKeys.size
@@ -51,68 +47,68 @@ function calculateSummary(entries: TimeEntry[]) {
 interface StatCardProps {
   label: string
   value: React.ReactNode
-  variant?: 'default' | 'rich'
+  hint?: React.ReactNode
 }
 
-function StatCard({ label, value, variant = 'default' }: StatCardProps) {
+function StatCard({ label, value, hint }: StatCardProps) {
   return (
-    <div className="rounded-xl bg-card p-3">
-      <p className="mb-1 text-xs font-medium tracking-normal text-muted-foreground/50">{label}</p>
-      <div
-        className={cn(
-          'text-foreground',
-          variant === 'default' && 'text-xl font-medium tracking-tight tabular-nums',
-          variant === 'rich' && 'text-base font-normal'
-        )}
-      >
-        {value}
-      </div>
+    <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-card p-4">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <div className="truncate text-2xl font-semibold tracking-tight tabular-nums text-foreground">{value}</div>
+      <p className="min-h-4 truncate text-xs text-muted-foreground">{hint}</p>
     </div>
   )
 }
 
 interface SummaryBarProps {
   entries: TimeEntry[]
+  from?: string | null
+  to?: string | null
 }
 
-export default function SummaryBar({ entries }: SummaryBarProps) {
+export default function SummaryBar({ entries, from, to }: SummaryBarProps) {
   const summary = calculateSummary(entries)
-
-  if (!summary) {
-    return (
-      <section className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-        <StatCard label="Total time" value="—" />
-        <StatCard label="Tracked days" value="—" />
-        <StatCard label="Daily average" value="—" />
-        <StatCard label="Top project" value="—" />
-      </section>
-    )
-  }
-
-  const topProjectValue = summary.topProject ? (
-    <div className="space-y-1">
-      <span className="flex min-w-0 items-center gap-2 text-base leading-snug">
-        <span
-          className="h-2.5 w-2.5 shrink-0 rounded-full"
-          style={{ backgroundColor: summary.topProject.color }}
-          aria-hidden
-        />
-        <span className="min-w-0 truncate">{summary.topProject.name}</span>
-      </span>
-      <div className="text-sm font-normal tabular-nums text-muted-foreground">
-        {formatDuration(summary.topProject.seconds)}
-      </div>
-    </div>
-  ) : (
-    '—'
-  )
+  const top = summary.topProject
+  const daysInRange =
+    from && to
+      ? Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000)
+      : null
 
   return (
     <section className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-      <StatCard label="Total time" value={formatDuration(summary.totalSeconds)} />
-      <StatCard label="Tracked days" value={summary.trackedDays} />
-      <StatCard label="Daily average" value={formatDuration(summary.dailyAverage)} />
-      <StatCard label="Top project" value={topProjectValue} variant="rich" />
+      <StatCard
+        label="Total time"
+        value={formatDuration(summary.totalSeconds)}
+        hint={entries.length === 1 ? '1 entry' : `${entries.length} entries`}
+      />
+      <StatCard
+        label="Tracked days"
+        value={summary.trackedDays}
+        hint={daysInRange ? `of ${daysInRange} days` : 'days with entries'}
+      />
+      <StatCard
+        label="Daily average"
+        value={formatDuration(summary.dailyAverage)}
+        hint="per tracked day"
+      />
+      <StatCard
+        label="Top project"
+        value={
+          top ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: top.color }}
+                aria-hidden
+              />
+              <span className="truncate text-lg">{top.name}</span>
+            </span>
+          ) : (
+            '—'
+          )
+        }
+        hint={top ? formatDuration(top.seconds) : undefined}
+      />
     </section>
   )
 }

@@ -22,7 +22,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       inputVariants({ size }),
-      "items-center justify-between gap-2 text-left data-[placeholder]:text-muted-foreground/70 [&>span]:line-clamp-1 data-[state=open]:ring-[1.5px] data-[state=open]:ring-control-focus/50",
+      "items-center justify-between gap-2 text-left data-[placeholder]:text-muted-foreground/70 [&>span]:line-clamp-1 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:ring-[1.5px] data-[state=open]:ring-control-focus/50",
       className
     )}
     {...props}

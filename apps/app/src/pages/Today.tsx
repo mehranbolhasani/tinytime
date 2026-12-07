@@ -1,3 +1,4 @@
+import { toast } from 'sonner'
 import FloatingAlerts, { FloatingAlert } from '@/components/layout/FloatingAlerts'
 import PageShell from '@/components/layout/PageShell'
 import EntryList, { EntryListSkeleton } from '@/components/timer/EntryList'
@@ -17,7 +18,7 @@ export default function Today() {
   const { from, to } = localDayRange(today)
 
   const { entries, isLoading, error } = useTimeEntriesList({ from: from ?? undefined, to: to ?? undefined })
-  const { deleteEntry } = useTimeEntryMutations({ entries })
+  const { deleteEntry, createEntry } = useTimeEntryMutations({ entries })
   const { startTimer } = useTimerControlActions()
   const { addFavourite, removeFavourite, isFavourite } = useFavouriteEntries()
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY)
@@ -26,6 +27,24 @@ export default function Today() {
     void startTimer({
       projectId: entry.project_id,
       description: entry.description ?? '',
+    })
+  }
+
+  const handleDeleted = (entry: TimeEntry) => {
+    toast('Entry deleted', {
+      description: entry.description || entry.projects?.name || undefined,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          createEntry({
+            project_id: entry.project_id,
+            description: entry.description ?? '',
+            started_at: entry.started_at,
+            stopped_at: entry.stopped_at,
+            duration_seconds: entry.duration_seconds,
+          }).catch(() => toast.error("Couldn't restore the entry"))
+        },
+      },
     })
   }
 
@@ -48,7 +67,7 @@ export default function Today() {
 
       <TimerWidget isEntriesLoading={isLoading} />
 
-      <div className="flex flex-col gap-4 rounded-t-2xl bg-transparent md:bg-indigo-100 p-4 md:justify-between md:gap-0 md:rounded-none md:rounded-l-2xl pt-12 md:pt-0">
+      <div className="flex flex-col gap-4 rounded-t-2xl bg-transparent p-4 pt-12 md:w-[22rem] md:shrink-0 md:overflow-y-auto md:rounded-none md:rounded-l-2xl md:bg-surface-2 md:pt-6 lg:w-[26rem]">
         {isDesktop ? <TodayDialCard entries={entries} isLoading={isLoading} /> : null}
 
         {isLoading ? (
@@ -57,6 +76,7 @@ export default function Today() {
           <EntryList
             entries={completedEntries}
             deleteEntry={deleteEntry}
+            onDeleted={handleDeleted}
             onContinueEntry={handleContinueEntry}
             onPinEntry={addFavourite}
             onUnpinEntry={removeFavourite}

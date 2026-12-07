@@ -9,7 +9,6 @@ vi.mock('@/components/layout/routePreload', () => ({
   preloadAllRoutesWhenIdle: () => () => {},
   preloadRoute: vi.fn(),
 }))
-vi.mock('@/components/timer/MiniTimerPill', () => ({ default: () => null }))
 vi.mock('@/components/IdleDetectionDialog', () => ({ default: () => null }))
 vi.mock('@/components/CommandPalette', () => ({ default: () => null }))
 vi.mock('@/components/ui/sonner', () => ({ default: () => null }))

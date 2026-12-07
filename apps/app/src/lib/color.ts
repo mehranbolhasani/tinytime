@@ -8,6 +8,9 @@ export const COLOR_PRESETS: readonly string[] = [
   '#881337', '#0f766e', '#c2410c', '#a16207',
 ]
 
+/** Fallback accent (the indigo primary) for entries and blocks without a project color. */
+export const FALLBACK_ACCENT_HEX = '#4f46e5'
+
 const HEX_COLOR_REGEX = /^#([0-9a-f]{6})$/i
 
 export function toSafeHexColor(color: unknown, fallback = '#94a3b8'): string {

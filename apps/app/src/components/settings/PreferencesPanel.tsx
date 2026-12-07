@@ -65,7 +65,7 @@ export default function PreferencesPanel({
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="text-sm font-medium text-background outline-none"
+          className="text-sm font-medium text-shell-foreground outline-none"
         >
           Preferences
         </h2>

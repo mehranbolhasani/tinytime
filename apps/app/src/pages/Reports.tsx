@@ -70,6 +70,7 @@ export default function Reports() {
   }
 
   const canExport = filteredEntries.length > 0 && Boolean(from && to)
+  const isEmpty = !isLoading && !entriesError && !projectsError && filteredEntries.length === 0
 
   return (
     <PageShell title="Reports" subtitle={RANGE_LABELS[range]} contentClassName="space-y-3 p-3">
@@ -108,12 +109,29 @@ export default function Reports() {
           </div>
           <Skeleton className="h-24 w-full rounded-xl" />
         </div>
+      ) : isEmpty ? (
+        <section className="flex flex-col items-center gap-2 rounded-xl bg-card px-6 py-16 text-center">
+          <ClipboardList className="size-6 text-muted-foreground" aria-hidden="true" />
+          <p className="text-sm font-medium text-foreground">
+            Nothing tracked in {range === 'custom' ? 'this range' : RANGE_LABELS[range].toLowerCase()}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {selectedProjectIds.length > 0
+              ? 'Pick another range, or clear the project filter.'
+              : 'Pick another range.'}
+          </p>
+          {selectedProjectIds.length > 0 ? (
+            <Button variant="outline" size="sm" onClick={() => setSelectedProjectIds([])}>
+              Clear filter
+            </Button>
+          ) : null}
+        </section>
       ) : (
         <div className="space-y-3">
-          <SummaryBar entries={filteredEntries} />
+          <SummaryBar entries={filteredEntries} from={from} to={to} />
 
           <section className="rounded-xl bg-card p-4">
-            <h2 className="mb-3 text-sm font-medium text-muted-foreground">Daily activity</h2>
+            <h2 className="mb-3 text-sm font-medium text-foreground">Daily activity</h2>
             <DailyBarChart entries={filteredEntries} from={from} to={to} />
           </section>
 
@@ -139,7 +157,7 @@ export default function Reports() {
 
           <section className="rounded-xl bg-card p-4">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-sm font-medium text-muted-foreground">Time by project</h2>
+              <h2 className="text-sm font-medium text-foreground">Time by project</h2>
               <FilterBar
                 projects={projects}
                 selectedProjectIds={selectedProjectIds}
@@ -151,15 +169,8 @@ export default function Reports() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-sm font-medium text-muted-foreground">Entries</h2>
-            {filteredEntries.length === 0 ? (
-              <div className="flex flex-col items-center py-12 text-center">
-                <ClipboardList className="mb-2 h-8 w-8 text-muted-foreground/70" />
-                <p className="text-sm text-muted-foreground/70">Nothing tracked in this period.</p>
-              </div>
-            ) : (
-              <EntryTable entries={filteredEntries} />
-            )}
+            <h2 className="text-sm font-medium text-foreground">Entries</h2>
+            <EntryTable entries={filteredEntries} />
           </section>
         </div>
       )}

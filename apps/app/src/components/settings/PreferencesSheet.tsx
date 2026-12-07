@@ -36,11 +36,11 @@ export default function PreferencesSheet({
         ref={sheetRef}
         side="bottom"
         aria-describedby={undefined}
-        className="max-h-[85dvh] gap-0 overflow-hidden rounded-t-2xl border-0 bg-foreground p-0 pb-[env(safe-area-inset-bottom)] data-[swiped=true]:animate-none [&>button]:text-background/70"
+        className="max-h-[85dvh] gap-0 overflow-hidden rounded-t-2xl border-0 bg-shell p-0 pb-[env(safe-area-inset-bottom)] data-[swiped=true]:animate-none [&>button]:text-shell-muted"
       >
         <div {...swipeHandlers} className="touch-none select-none px-4 pb-2 pt-3">
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-background/30" aria-hidden="true" />
-          <SheetTitle className="text-sm font-medium text-background">Preferences</SheetTitle>
+          <SheetTitle className="text-sm font-medium text-shell-foreground">Preferences</SheetTitle>
         </div>
         <div className="max-h-[calc(85dvh-4rem)] overflow-y-auto overscroll-contain px-4 pb-4">
           <PreferencesContent

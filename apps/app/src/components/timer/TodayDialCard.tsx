@@ -35,7 +35,7 @@ export default function TodayDialCard({ entries, isLoading = false }: TodayDialC
       type="button"
       aria-label="Open today in clock view"
       onClick={() => navigate('/calendar?view=clock')}
-      className="w-full p-4 text-left transition-colors hover:bg-secondary/40"
+      className="mx-auto w-full rounded-2xl p-2 transition-colors hover:bg-card/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="mx-auto flex w-full justify-center">
         <ClockDial
@@ -46,14 +46,9 @@ export default function TodayDialCard({ entries, isLoading = false }: TodayDialC
           size="compact"
           nowMinute={maxDrawableMinute(dayStart, minuteNow)}
           centerPrimary={
-            isLoading ? (
-              ''
-            ) : isEmpty ? (
-              'Nothing tracked yet today'
-            ) : (
-              <DialTotal entries={completedEntries} activeEntry={activeEntry} />
-            )
+            isLoading ? '' : isEmpty ? '0m' : <DialTotal entries={completedEntries} activeEntry={activeEntry} />
           }
+          centerSecondary={isLoading ? undefined : isEmpty ? 'nothing yet' : 'today'}
         />
       </div>
     </button>

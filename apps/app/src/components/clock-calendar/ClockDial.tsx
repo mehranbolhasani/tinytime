@@ -7,12 +7,14 @@ import {
   clamp,
   dateFromDayMinute,
   describeArc,
+  describeArcReverse,
+  isLowerHalf,
   minuteOfDay,
   minuteToAngle,
   type DialArc,
   type DialEventArc,
 } from '@/lib/clockCalendar'
-import { toSafeHexColor } from '@/lib/color'
+import { FALLBACK_ACCENT_HEX, toSafeHexColor } from '@/lib/color'
 import { cn, formatDurationHMS, formatTime } from '@/lib/utils'
 import type { TimeEntry } from '@/types'
 
@@ -96,7 +98,7 @@ const DialFace = memo(function DialFace({ compact, nowMinute }: DialFaceProps) {
         strokeWidth={R * 0.02}
         strokeDasharray={16}
         strokeLinecap='round'
-        className="stroke-indigo-900/30"
+        className="stroke-foreground/25"
         aria-hidden="true"
       />
 
@@ -140,7 +142,7 @@ const DialFace = memo(function DialFace({ compact, nowMinute }: DialFaceProps) {
             textAnchor="middle"
             dominantBaseline="central"
             className="fill-foreground select-none"
-            style={{ fontSize: compact ? 11 : 16, fontWeight: 600 }}
+            style={{ fontSize: compact ? 22 : 16, fontWeight: 600 }}
             aria-hidden="true"
           >
             {String(hour).padStart(2, '0')}
@@ -228,7 +230,12 @@ const DialArcs = memo(function DialArcs({
         const radius = R * DIAL.laneRadius[laneIndex]
         const pathId = `dial-arc-${arc.entry.id}`
         const path = describeArc(CX, CY, radius, arc.startMinute, arc.endMinute)
-        const label = arcLabelText(arc, radius, fontSize)
+        const label = compact ? null : arcLabelText(arc, radius, fontSize)
+        const flip = isLowerHalf(arc.startMinute, arc.endMinute)
+        const labelPathId = `${pathId}-label`
+        const labelPath = flip
+          ? describeArcReverse(CX, CY, radius, arc.startMinute, arc.endMinute)
+          : path
         const startPoint = polar(radius, minuteToAngle(arc.startMinute))
         const endPoint = polar(radius, minuteToAngle(arc.endMinute))
         const isFocused = focusedArcId === arc.entry.id
@@ -271,15 +278,19 @@ const DialArcs = memo(function DialArcs({
               strokeLinecap="round"
             />
             {label ? (
-              <text
-                className="pointer-events-none select-none fill-background"
-                style={{ fontSize, fontWeight: 800 }}
-                aria-hidden="true"
-              >
-                <textPath href={`#${pathId}`} startOffset="50%" textAnchor="middle">
-                  {label}
-                </textPath>
-              </text>
+              <>
+                <path id={labelPathId} d={labelPath} fill="none" stroke="none" />
+                <text
+                  className="pointer-events-none select-none fill-background"
+                  style={{ fontSize, fontWeight: 800 }}
+                  dominantBaseline="central"
+                  aria-hidden="true"
+                >
+                  <textPath href={`#${labelPathId}`} startOffset="50%" textAnchor="middle">
+                    {label}
+                  </textPath>
+                </text>
+              </>
             ) : null}
             {interactive ? (
               <>
@@ -361,7 +372,7 @@ function ClockDialLive({ activeEntry, dayStart, onArcActivate }: ClockDialLivePr
             activeEntry.description?.trim() ||
             activeEntry.projects?.name?.trim() ||
             'Running',
-          color: toSafeHexColor(activeEntry.projects?.color, '#e76f51'),
+          color: toSafeHexColor(activeEntry.projects?.color, FALLBACK_ACCENT_HEX),
         }
       }
     }
@@ -458,7 +469,7 @@ export default function ClockDial({
         'block touch-none select-none',
         // A full-size dial is the largest square that fits its container, so it
         // must be rendered inside an element with `container-type: size`.
-        compact ? 'w-full max-w-[240px]' : 'aspect-square w-[min(100cqw,100cqh)]'
+        compact ? 'w-full max-w-[300px]' : 'aspect-square w-[min(100cqw,100cqh)]'
       )}
       onPointerDown={interactive ? onTrackPointerDown : undefined}
     >
@@ -494,23 +505,23 @@ export default function ClockDial({
 
       <text
         x={CX}
-        y={CY - (centerSecondary ? 6 : 0)}
+        y={CY - (centerSecondary ? (compact ? 12 : 6) : 0)}
         textAnchor="middle"
         dominantBaseline="middle"
         aria-live="polite"
         className="fill-foreground font-medium"
-        style={{ fontSize: compact ? 13 : 20 }}
+        style={{ fontSize: compact ? 34 : 20 }}
       >
         {centerPrimary}
       </text>
       {centerSecondary ? (
         <text
           x={CX}
-          y={CY + 18}
+          y={CY + (compact ? 24 : 18)}
           textAnchor="middle"
           dominantBaseline="middle"
           className="fill-muted-foreground"
-          style={{ fontSize: compact ? 8 : 11 }}
+          style={{ fontSize: compact ? 18 : 11 }}
           aria-hidden="true"
         >
           {centerSecondary}

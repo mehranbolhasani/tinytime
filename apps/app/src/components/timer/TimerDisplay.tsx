@@ -10,11 +10,12 @@ export default function TimerDisplay() {
 
   return (
     <span
-      role="status"
+      role="timer"
+      aria-live="off"
       aria-label={`Timer: ${displayTime}`}
       className={cn(
-        'block text-center text-5xl sm:text-6xl md:text-8xl font-bold tabular-nums',
-        activeEntry ? 'text-foreground' : 'text-muted-foreground/40'
+        'block text-center text-5xl sm:text-6xl md:text-8xl font-bold tabular-nums transition-colors duration-300',
+        activeEntry ? 'text-foreground' : 'text-foreground/20'
       )}
     >
       <span>{hours}</span>

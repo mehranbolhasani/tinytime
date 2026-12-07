@@ -1,6 +1,6 @@
 import { toBlock } from '@/lib/calendar'
 import { useElapsedSeconds } from '@/hooks/useElapsedSeconds'
-import { hexToRgba, toSafeHexColor } from '@/lib/color'
+import { FALLBACK_ACCENT_HEX, hexToRgba, toSafeHexColor } from '@/lib/color'
 import { cn, formatDurationHMS } from '@/lib/utils'
 import type { TimeEntry } from '@/types'
 
@@ -28,7 +28,7 @@ export default function ActiveTimerBlock({
     return null
   }
 
-  const accentColor = toSafeHexColor(block.entry?.projects?.color, '#e76f51')
+  const accentColor = toSafeHexColor(block.entry?.projects?.color, FALLBACK_ACCENT_HEX)
 
   const description = block.entry.description || 'Untitled'
   const projectName = block.entry.projects?.name ?? 'No project'

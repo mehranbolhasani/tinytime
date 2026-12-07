@@ -67,7 +67,7 @@ describe('useTheme', () => {
   })
 
   it('matches the frame colours used by the app layout', () => {
-    expect(FRAME_THEME_COLORS).toEqual({ light: '#1e1b4b', dark: '#f5f3f0' })
+    expect(FRAME_THEME_COLORS).toEqual({ light: '#1e1b4b', dark: '#13151f' })
   })
 
   it('keeps the static bootstrap file in sync with FRAME_THEME_COLORS', () => {

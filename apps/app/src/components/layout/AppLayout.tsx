@@ -6,7 +6,6 @@ import AppRoutes from '@/components/layout/AppRoutes'
 import { preloadAllRoutesWhenIdle } from '@/components/layout/routePreload'
 import SideNav from '@/components/layout/SideNav'
 import IdleDetectionDialog from '@/components/IdleDetectionDialog'
-import MiniTimerPill from '@/components/timer/MiniTimerPill'
 import Toaster from '@/components/ui/sonner'
 import { useTimerContext } from '@/contexts/TimerContext'
 import { useAppKeyboardShortcuts } from '@/hooks/useAppKeyboardShortcuts'
@@ -115,14 +114,6 @@ export default function AppLayout({ userEmail, onSignOut, isSigningOut }: AppLay
     onTogglePreferences: togglePrefs,
   })
 
-  const handleMiniTimerClick = () => {
-    if (pathname !== '/') {
-      navigate('/')
-    }
-
-    scrollToTop(contentRef.current)
-  }
-
   useEffect(() => {
     if (typeof window === 'undefined') {
       return
@@ -135,7 +126,7 @@ export default function AppLayout({ userEmail, onSignOut, isSigningOut }: AppLay
   }, [pathname])
 
   return (
-    <div className="relative mx-auto flex h-dvh w-full flex-col justify-center items-stretch gap-0 bg-foreground p-0 overflow-hidden md:flex-row [--prefs-w:min(20rem,calc(100vw-5rem))]">
+    <div className="relative mx-auto flex h-dvh w-full flex-col justify-center items-stretch gap-0 bg-shell p-0 overflow-hidden md:flex-row [--prefs-w:min(20rem,calc(100vw-5rem))]">
       <SideNav
         userEmail={userEmail}
         onSignOut={onSignOut}
@@ -172,13 +163,6 @@ export default function AppLayout({ userEmail, onSignOut, isSigningOut }: AppLay
           />
         ) : null}
       </main>
-
-      {isRunning && isDesktop && pathname !== '/' ? (
-        <div className="fixed left-1/2 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 -translate-x-1/2">
-          <MiniTimerPill onClick={handleMiniTimerClick} />
-        </div>
-      ) : null}
-
 
       <IdleDetectionDialog
         open={Boolean(idleState)}

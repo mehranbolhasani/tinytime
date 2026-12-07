@@ -37,45 +37,50 @@ export default function DateRangePicker({
 
   return (
     <section className="space-y-3 rounded-xl bg-card p-3 overflow-x-hidden">
-      <div className="flex flex-col md:flex-row md:flex-wrap items-center justify-between gap-2">
-        <div className="flex w-full py-1 min-w-0 md:flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="radiogroup" aria-label="Date range" className="flex min-w-0 gap-0.5 overflow-x-auto rounded-lg bg-tint p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {PRESET_RANGES.map((preset) => (
-            <Button
+            <button
               key={preset.id}
               type="button"
-              variant={range === preset.id ? 'default' : 'secondary'}
-              size="sm"
-              className={cn(
-                'shrink-0 font-normal',
-                range === preset.id ? null : 'text-muted-foreground'
-              )}
+              role="radio"
+              aria-checked={range === preset.id}
               onClick={() => onRangeChange(preset.id)}
+              className={cn(
+                'h-8 shrink-0 rounded-md px-3 text-sm font-medium transition-[color,background-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                range === preset.id
+                  ? 'bg-card text-foreground shadow-xs ring ring-line'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
             >
               {preset.label}
-            </Button>
+            </button>
           ))}
-          <Button
+          <button
             type="button"
-            variant={range === 'custom' ? 'default' : 'secondary'}
-            size="sm"
-            className={cn(
-              'shrink-0 px-3 font-normal',
-              range === 'custom' ? null : 'text-muted-foreground'
-            )}
+            role="radio"
+            aria-checked={range === 'custom'}
+            aria-label="Custom range"
             onClick={() => onRangeChange('custom')}
+            className={cn(
+              'h-8 shrink-0 rounded-md px-3 text-sm font-medium transition-[color,background-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              range === 'custom'
+                ? 'bg-card text-foreground shadow-xs ring ring-line'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
           >
             <CalendarDays className="h-4 w-4" />
-          </Button>
+          </button>
         </div>
 
-        {actions ? <div className="flex shrink-0 items-center gap-2 w-full">{actions}</div> : null}
+        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
       </div>
 
       {range === 'custom' ? (
         <>
           <div className="flex flex-wrap items-end gap-3">
             <div className="w-full space-y-1 sm:w-auto">
-              <label htmlFor="custom-from" className="text-xs font-medium text-muted-foreground/70">
+              <label htmlFor="custom-from" className="text-xs font-medium text-muted-foreground">
                 From
               </label>
               <Input
@@ -88,7 +93,7 @@ export default function DateRangePicker({
               />
             </div>
             <div className="w-full space-y-1 sm:w-auto">
-              <label htmlFor="custom-to" className="text-xs font-medium text-muted-foreground/70">
+              <label htmlFor="custom-to" className="text-xs font-medium text-muted-foreground">
                 To
               </label>
               <Input

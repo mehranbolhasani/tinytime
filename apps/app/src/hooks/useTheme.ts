@@ -10,7 +10,7 @@ const DARK_THEME = 'dark' as const
  * Browser/PWA chrome colours. Keep `public/theme-init.js` in sync: it is served
  * statically and cannot import this constant.
  */
-export const FRAME_THEME_COLORS = { light: '#1e1b4b', dark: '#f5f3f0' } as const
+export const FRAME_THEME_COLORS = { light: '#1e1b4b', dark: '#13151f' } as const
 
 function getSystemPreference(): 'light' | 'dark' {
   if (typeof window === 'undefined') {

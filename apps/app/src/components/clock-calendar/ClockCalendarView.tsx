@@ -396,7 +396,7 @@ export default function ClockCalendarView({
       </header>
 
       {monthOpen ? (
-        <div className="absolute inset-x-3 top-14 z-40 rounded-xl bg-card/50 backdrop-blur-2xl p-3 md:inset-x-auto md:left-4 md:max-w-xl">
+        <div className="absolute inset-x-3 top-14 z-40 animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150 rounded-2xl bg-card p-3 shadow-lg ring ring-line md:inset-x-auto md:left-4 md:max-w-xl">
           <MonthOverview
             selectedDate={selectedDate}
             viewYear={viewYear}

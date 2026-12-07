@@ -25,7 +25,7 @@ export default function PreferencesContent({
   return (
     <>
       <div className="space-y-2 py-5">
-        <p className="text-xs font-medium uppercase tracking-wide text-background">Theme</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-shell-foreground">Theme</p>
         <ThemePreferenceToggle
           preference={preference}
           options={options}
@@ -38,14 +38,14 @@ export default function PreferencesContent({
       <ShortcutsList />
 
       <div className="mt-auto space-y-2">
-        <p className="truncate text-xs text-background/70">{userEmail}</p>
+        <p className="truncate text-xs text-shell-muted">{userEmail}</p>
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={onSignOut}
           disabled={isSigningOut}
-          className="w-full bg-indigo-900 text-background"
+          className="w-full bg-shell-raised/60 text-shell-foreground"
         >
           {isSigningOut ? 'Signing out...' : 'Sign out'}
         </Button>

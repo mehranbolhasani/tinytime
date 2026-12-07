@@ -12,7 +12,7 @@ function makeBlock(height: number): CalendarBlock {
       duration_seconds: 5400,
       description: 'Deep work',
       project_id: 'project-1',
-      projects: { id: 'project-1', name: 'Tinytime', color: '#e76f51' },
+      projects: { id: 'project-1', name: 'Tinytime', color: '#4f46e5' },
     },
     top: 0,
     height,

@@ -23,8 +23,8 @@ export default function GoogleCalendarSection() {
   return (
     <section className="space-y-2 py-5 border-t border-border/20">
       <div className="space-y-0.5">
-        <p className="text-sm font-medium text-background">Google Calendar</p>
-        <p className="text-xs text-background/70">
+        <p className="text-sm font-medium text-shell-foreground">Google Calendar</p>
+        <p className="text-xs text-shell-muted">
           {connection.connected
             ? connection.email ?? 'Connected'
             : 'Connect to show your events on the Calendar page.'}
@@ -43,7 +43,7 @@ export default function GoogleCalendarSection() {
           size="sm"
           onClick={() => connect()}
           disabled={isConnecting || isLoadingConnection}
-          className="w-full bg-indigo-700! text-background!"
+          className="w-full bg-shell-raised text-shell-foreground"
         >
           {isConnecting ? 'Connecting...' : 'Reconnect'}
         </Button>
@@ -56,7 +56,7 @@ export default function GoogleCalendarSection() {
           size="sm"
           onClick={() => disconnect()}
           disabled={isDisconnecting || isLoadingConnection}
-          className="w-full bg-indigo-700! text-background! "
+          className="w-full bg-shell-raised text-shell-foreground"
         >
           {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
         </Button>
@@ -66,7 +66,7 @@ export default function GoogleCalendarSection() {
           size="sm"
           onClick={() => connect()}
           disabled={isConnecting || isLoadingConnection}
-          className="w-full bg-indigo-700! text-background!"
+          className="w-full bg-shell-raised text-shell-foreground"
         >
           {isConnecting ? 'Connecting...' : 'Connect Google Calendar'}
         </Button>
@@ -74,11 +74,11 @@ export default function GoogleCalendarSection() {
 
       {showCalendars ? (
         <div className="space-y-1.5 pt-1">
-          <p className="text-xs font-medium text-background">Calendars shown in day view</p>
+          <p className="text-xs font-medium text-shell-foreground">Calendars shown in day view</p>
           {isLoadingCalendars ? (
-            <p className="text-xs text-background">Loading calendars...</p>
+            <p className="text-xs text-shell-foreground">Loading calendars...</p>
           ) : calendars.length === 0 ? (
-            <p className="text-xs text-background">No calendars found in this Google account.</p>
+            <p className="text-xs text-shell-foreground">No calendars found in this Google account.</p>
           ) : (
             <div className="space-y-2">
               {calendars.map((calendar) => {
@@ -100,8 +100,8 @@ export default function GoogleCalendarSection() {
                     className={cn(
                       'flex w-full items-center justify-between rounded-md border px-2 py-2 text-left text-xs transition-colors',
                       isSelected
-                        ? 'border-primary/5 bg-primary text-background'
-                        : 'bg-indigo-900 text-background/50 hover:text-background border-indigo-900'
+                        ? 'border-primary/5 bg-primary text-shell-foreground'
+                        : 'bg-shell-raised/60 text-shell-muted hover:text-shell-foreground border-transparent'
                     )}
                   >
                     <span className="inline-flex items-center gap-2">
